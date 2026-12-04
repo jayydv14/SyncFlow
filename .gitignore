@@ -1,0 +1,4 @@
+node_modules/
+engine/build/*.exe
+backend/data/activity-logs.json
+*.log

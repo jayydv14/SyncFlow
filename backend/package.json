@@ -1,0 +1,14 @@
+{
+  "name": "syncflow-backend",
+  "version": "1.0.0",
+  "description": "Node.js and Express backend for SyncFlow – Smart Directory Synchronizer",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node ../tests/backend/run_tests.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncFlow – Smart Directory Synchronizer</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-blue" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-purple" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">SF</div>
+          <div>
+            <h1>SyncFlow</h1>
+            <p class="subtitle">Smart Directory Sync</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" type="button" class="icon-btn mobile-only" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#section-directories" class="nav-link active" data-section="section-directories">
+          <span class="nav-dot"></span> Directory Setup
+        </a>
+        <a href="#section-comparison" class="nav-link" data-section="section-comparison">
+          <span class="nav-dot"></span> File Comparison
+        </a>
+        <a href="#section-progress" class="nav-link" data-section="section-progress">
+          <span class="nav-dot"></span> Live Progress
+        </a>
+        <a href="#section-logs" class="nav-link" data-section="section-logs">
+          <span class="nav-dot"></span> Activity Logs
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-panel glass-inset">
+          <div class="status-title">System Status</div>
+          <div class="status-row">
+            <span>Express Backend</span>
+            <span id="backendStatusPill" class="pill pill-neutral">Checking...</span>
+          </div>
+          <div class="status-row">
+            <span>C++17 Engine</span>
+            <span id="engineStatusPill" class="pill pill-neutral">Checking...</span>
+          </div>
+          <div class="status-row">
+            <span>Sync Mode</span>
+            <span class="pill pill-accent">One-Way</span>
+          </div>
+          <button id="refreshHealthBtn" type="button" class="btn btn-secondary btn-xs full-width">
+            Refresh Status
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="mobile-topbar">
+        <button id="openSidebarBtn" type="button" class="btn btn-secondary btn-sm" aria-label="Open navigation">
+          &#9776; Menu
+        </button>
+        <div class="mobile-brand">
+          <strong>SyncFlow</strong>
+          <span id="mobileHealthBadge" class="pill pill-neutral">Checking...</span>
+        </div>
+      </header>
+
+      <main class="container">
+        <div class="page-intro">
+          <div>
+            <h2>Directory Synchronization Dashboard</h2>
+            <p class="muted">Compare local directories with SHA-256 verification and safe deletion confirmation.</p>
+          </div>
+          <div class="intro-pills">
+            <span class="pill pill-accent">Source &rarr; Destination</span>
+            <span class="pill pill-purple">SHA-256 Verified</span>
+          </div>
+        </div>
+
+        <!-- 1. Directory Selection & Validation -->
+        <section id="section-directories" class="glass-card" aria-labelledby="pathsHeading">
+          <div class="card-header wrap">
+            <div>
+              <h3 id="pathsHeading">1. Source &amp; Destination Selection</h3>
+              <p class="muted">Select directories with the safe Folder Browser or paste valid local paths.</p>
+            </div>
+            <button id="validateBtn" type="button" class="btn btn-secondary btn-sm">
+              Validate Paths
+            </button>
+          </div>
+
+          <div class="path-grid">
+            <div class="path-field">
+              <label for="srcPathInput">Source Directory (Read-Only)</label>
+              <div class="input-group">
+                <input id="srcPathInput" type="text" placeholder="Select Source folder..." autocomplete="off" />
+                <button id="browseSrcBtn" type="button" class="btn btn-secondary">Browse</button>
+              </div>
+              <div id="srcInfoBox" class="path-info muted">Not selected yet</div>
+            </div>
+
+            <div class="direction-arrow" aria-hidden="true">&rarr;</div>
+
+            <div class="path-field">
+              <label for="dstPathInput">Destination Directory (Target)</label>
+              <div class="input-group">
+                <input id="dstPathInput" type="text" placeholder="Select Destination folder..." autocomplete="off" />
+                <button id="browseDstBtn" type="button" class="btn btn-secondary">Browse</button>
+              </div>
+              <div id="dstInfoBox" class="path-info muted">Not selected yet</div>
+            </div>
+          </div>
+
+          <div id="validationBanner" class="banner hidden" role="alert"></div>
+
+          <div class="actions-bar">
+            <button id="scanBtn" type="button" class="btn btn-primary">
+              Scan &amp; Compare
+            </button>
+            <button id="syncBtn" type="button" class="btn btn-success" disabled>
+              Synchronize
+            </button>
+            <span id="scanHint" class="muted small-text">Validate paths and scan before synchronizing.</span>
+          </div>
+        </section>
+
+        <!-- Comparison Statistics -->
+        <section class="stats-grid" aria-label="File Comparison Statistics">
+          <div class="stat-card glass-card">
+            <span class="stat-label">Total Scanned</span>
+            <strong id="statTotal" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card glass-card stat-added">
+            <span class="stat-label">Added</span>
+            <strong id="statAdded" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card glass-card stat-modified">
+            <span class="stat-label">Modified</span>
+            <strong id="statModified" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card glass-card stat-deleted">
+            <span class="stat-label">Deleted</span>
+            <strong id="statDeleted" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card glass-card stat-unchanged">
+            <span class="stat-label">Unchanged</span>
+            <strong id="statUnchanged" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card glass-card stat-transfer">
+            <span class="stat-label">To Transfer</span>
+            <strong id="statBytes" class="stat-value">0 B</strong>
+          </div>
+        </section>
+
+        <!-- 2. Live Synchronization Progress (SSE) -->
+        <section id="section-progress" class="glass-card" aria-labelledby="progressHeading">
+          <div class="card-header wrap">
+            <div>
+              <h3 id="progressHeading">2. Live Synchronization Progress</h3>
+              <p id="progressStatusText" class="muted">No active synchronization job. Click Scan &amp; Compare, then Synchronize.</p>
+            </div>
+            <span id="progressPercent" class="pill pill-accent">0%</span>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progressBarFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="sync-counters-grid" aria-label="Synchronization Operation Counts">
+            <div class="mini-counter"><span>Copied</span><strong id="cntCopied">0</strong></div>
+            <div class="mini-counter"><span>Updated</span><strong id="cntUpdated">0</strong></div>
+            <div class="mini-counter"><span>Skipped</span><strong id="cntSkipped">0</strong></div>
+            <div class="mini-counter"><span>Deleted</span><strong id="cntDeleted">0</strong></div>
+            <div class="mini-counter"><span>Verified</span><strong id="cntVerified">0</strong></div>
+            <div class="mini-counter mini-counter-fail"><span>Failed</span><strong id="cntFailed">0</strong></div>
+          </div>
+
+          <div id="progressFeed" class="progress-feed">
+            <div class="empty-state small-text">Live file transfer &amp; SHA-256 verification events will stream here during sync.</div>
+          </div>
+        </section>
+
+        <!-- 3. File Comparison Table -->
+        <section id="section-comparison" class="glass-card" aria-labelledby="diffHeading">
+          <div class="card-header wrap">
+            <div>
+              <h3 id="diffHeading">3. File Comparison Preview</h3>
+              <p class="muted">Review every file action before writing or deleting anything in Destination.</p>
+            </div>
+            <div class="table-controls">
+              <div class="filter-tabs" role="tablist" aria-label="Filter files by action">
+                <button type="button" class="tab-btn active" data-filter="ALL">All</button>
+                <button type="button" class="tab-btn" data-filter="ADDED">Added</button>
+                <button type="button" class="tab-btn" data-filter="MODIFIED">Modified</button>
+                <button type="button" class="tab-btn" data-filter="DELETED">Deleted</button>
+                <button type="button" class="tab-btn" data-filter="UNCHANGED">Unchanged</button>
+              </div>
+              <input id="searchFilesInput" type="search" class="search-input" placeholder="Search file path..." />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Relative File Path</th>
+                  <th>Size</th>
+                  <th>SHA-256 Digest</th>
+                </tr>
+              </thead>
+              <tbody id="diffTableBody">
+                <tr>
+                  <td colspan="4" class="empty-state">No scan results yet. Select Source and Destination directories, then click <strong>Scan &amp; Compare</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Activity Logs -->
+        <section id="section-logs" class="glass-card" aria-labelledby="logsHeading">
+          <div class="card-header wrap">
+            <div>
+              <h3 id="logsHeading">4. Activity Logs</h3>
+              <p class="muted">Audit trail loaded from <code>GET /api/logs</code>.</p>
+            </div>
+            <div class="btn-row">
+              <button id="refreshLogsBtn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+              <button id="clearLogsBtn" type="button" class="btn btn-secondary btn-sm">Clear Logs</button>
+            </div>
+          </div>
+          <div id="logsContainer" class="logs-list">
+            <p class="empty-state">Loading activity logs...</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Safe Folder Browser Modal -->
+  <div id="browseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="browseModalTitle">
+    <div class="modal glass-modal">
+      <div class="modal-header">
+        <h3 id="browseModalTitle">Browse Local Folders</h3>
+        <button id="closeBrowseBtn" type="button" class="icon-btn" aria-label="Close folder browser">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="browseShortcuts" class="shortcuts-row"></div>
+
+        <div class="browse-nav">
+          <button id="browseUpBtn" type="button" class="btn btn-secondary btn-sm">&uarr; Up</button>
+          <code id="browseCurrentPath" class="current-path">Loading...</code>
+        </div>
+
+        <div class="mkdir-row">
+          <input id="newFolderInput" type="text" placeholder="Create new subfolder..." />
+          <button id="createFolderBtn" type="button" class="btn btn-secondary btn-sm">+ New Folder</button>
+        </div>
+
+        <div id="browseError" class="banner banner-error hidden"></div>
+        <ul id="browseDirList" class="dir-list"></ul>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelBrowseBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="selectFolderBtn" type="button" class="btn btn-primary">Use This Folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explicit Deletion Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal glass-modal modal-danger">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Deletion Preview &amp; Confirmation</h3>
+        <button id="closeDeleteBtn" type="button" class="icon-btn" aria-label="Close deletion modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="danger-lead">
+          Deletion is disabled by default. The following <strong id="deleteCountLabel">0</strong> file(s) exist only in Destination
+          (<strong id="deleteBytesLabel">0 B</strong> total):
+        </p>
+        <ul id="deletePreviewList" class="delete-list"></ul>
+        <label class="confirm-checkbox">
+          <input id="deleteAckCheckbox" type="checkbox" />
+          <span>I confirm that I want to permanently delete these files from the Destination directory.</span>
+        </label>
+      </div>
+      <div class="modal-footer wrap">
+        <button id="cancelSyncBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="syncKeepFilesBtn" type="button" class="btn btn-primary">Sync Without Deleting</button>
+        <button id="confirmDeleteSyncBtn" type="button" class="btn btn-danger" disabled>Confirm Delete &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
